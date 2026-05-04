@@ -1,0 +1,92 @@
+-- INSERT INTO menu (id, pizza_name, price, pizzeria_id)
+-- VALUES (19, 'greek pizza', 800, 2);
+
+-- INSERT INTO menu (id,pizzeria_id,pizza_name,price)
+-- VALUES((SELECT max(id) AS max_id
+--         FROM menu)+1,
+--         (SELECT id
+--         FROM pizzeria
+--         WHERE name = 'Dominos'),
+--         'sicilian pizza',900);
+
+-- INSERT INTO person_visits(id,person_id,pizzeria_id,visit_date)
+-- VALUES(
+--         (SELECT max(id) AS max_id
+--         FROM person_visits)+1,
+--         (SELECT id
+--         FROM person
+--         WHERE name = 'Denis'),
+--         (SELECT id
+--         FROM pizzeria
+--         WHERE name = 'Dominos'),
+--         '2022-02-24'
+-- ),(
+--         (SELECT max(id) AS max_id
+--         FROM person_visits)+1,
+--         (SELECT id
+--         FROM person
+--         WHERE name = 'Irina'),
+--         (SELECT id
+--         FROM pizzeria
+--         WHERE name = 'Dominos'),
+--         '2022-02-24'
+-- );
+
+-- INSERT INTO person_order(id,person_id,menu_id,order_date)
+-- VALUES(
+--         ((SELECT max(id) AS max_id
+--         FROM person_order)+1),
+--         (SELECT id 
+--         FROM person
+--         WHERE name = 'Denis'),
+--         (SELECT id
+--         FROM menu
+--         WHERE pizza_name = 'sicilian pizza'),
+--         '2022-02-24'
+-- ),(
+--         ((SELECT max(id) AS max_id
+--         FROM person_order)+2),
+--         (SELECT id 
+--         FROM person
+--         WHERE name = 'Irina'),
+--         (SELECT id
+--         FROM menu
+--         WHERE pizza_name = 'sicilian pizza'),
+--         '2022-02-24'
+-- );
+
+-- WITH greek AS (
+--     SELECT id
+--     FROM menu
+--     WHERE pizza_name = 'greek pizza'
+--     ORDER BY id
+--     LIMIT 1
+-- ),
+-- mx AS (
+--     SELECT COALESCE(MAX(id), 0) AS max_id
+--     FROM person_order
+-- )
+-- INSERT INTO person_order (id, person_id, menu_id, order_date)
+-- SELECT
+--     mx.max_id + p.id        AS id,
+--     p.id                    AS person_id,
+--     greek.id                AS menu_id,
+--     DATE '2022-02-25'       AS order_date
+-- FROM person p
+-- CROSS JOIN greek
+-- CROSS JOIN mx;
+
+-- DELETE FROM person_order
+-- WHERE order_date = DATE '2022-02-25';
+
+-- DELETE FROM menu
+-- WHERE pizza_name = 'greek pizza';
+
+-- CREATE Materialized VIEW mv_dmitriy_visits_and_eats AS
+-- SELECT DISTINCT pz.name 
+-- FROM pizzeria pz
+-- JOIN person_visits pv ON pv.pizzeria_id = pz.id
+-- JOIN person p ON pv.person_id = p.id
+-- JOIN menu m ON m.pizzeria_id = pz.id
+-- WHERE p.name = 'Dmitriy' AND pv.visit_date = DATE '2022-01-08'
+-- AND m.price < 800;
